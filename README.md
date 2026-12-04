@@ -1,5 +1,10 @@
 # laravel-search-elasticsearch-rs
 
+[![crates.io](https://img.shields.io/crates/v/laravel-search-elasticsearch-rs.svg)](https://crates.io/crates/laravel-search-elasticsearch-rs)
+[![docs.rs](https://docs.rs/laravel-search-elasticsearch-rs/badge.svg)](https://docs.rs/laravel-search-elasticsearch-rs)
+[![ci](https://github.com/thangnm93/laravel-search-elasticsearch-rs/actions/workflows/ci.yml/badge.svg)](https://github.com/thangnm93/laravel-search-elasticsearch-rs/actions/workflows/ci.yml)
+[![license](https://img.shields.io/crates/l/laravel-search-elasticsearch-rs.svg)](LICENSE.md)
+
 An Elasticsearch search engine for [Laravel for Rust](https://crates.io/crates/laravel-rust). It follows the built-in
 engines for configuration and behaviour, and mirrors the PHP `babenkoivan/scout-elasticsearch-driver` 4.3.0 so a Rust service and a PHP application can share the same indexes.
 
