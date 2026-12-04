@@ -1,0 +1,30 @@
+name: ci
+on:
+  push:
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker volume create lr-cargo-registry
+      - run: docker compose -p lse-test -f docker-compose.test.yml run --rm tests -euc 'rustup component add rustfmt clippy && cargo fmt --all --check && cargo clippy --all-targets --all-features -- -D warnings && cargo test --all-targets --all-features && cargo test --doc --features laravel/database-sqlite && RUSTDOCFLAGS="-D warnings" cargo doc --no-deps --features laravel/database-sqlite'
+      - if: always()
+        run: docker compose -p lse-test -f docker-compose.test.yml down -v
+  es8:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker volume create lr-cargo-registry
+      - run: docker compose -p lse-test -f docker-compose.test.yml --profile es8 up -d --wait es8
+      - run: docker compose -p lse-test -f docker-compose.test.yml run --rm --no-deps -e ELASTICSEARCH_TEST_URL=http://es8:9200 tests
+      - if: always()
+        run: docker compose -p lse-test -f docker-compose.test.yml down -v
+  php-interop:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker volume create lr-cargo-registry
+      - run: tests/php/run.sh
+      - if: always()
+        run: docker compose -p lse-test -f docker-compose.test.yml down -v

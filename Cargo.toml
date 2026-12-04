@@ -1,0 +1,50 @@
+[package]
+name = "laravel-search-elasticsearch-rs"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+description = "Elasticsearch search engine for Laravel for Rust, compatible with indexes maintained by the PHP scout-elasticsearch-driver"
+license = "MIT"
+repository = "https://github.com/thangnm93/laravel-search-elasticsearch-rs"
+readme = "README.md"
+keywords = ["laravel", "elasticsearch", "search", "scout"]
+categories = ["web-programming"]
+include = ["/src/", "/tests/", "!/tests/php/vendor/", "/docs/", "/README.md", "/LICENSE.md", "/CHANGELOG.md", "/CONTRIBUTING.md", "/Cargo.lock"]
+
+[lib]
+name = "laravel_search_elasticsearch"
+
+[package.metadata.docs.rs]
+features = ["laravel/database-sqlite"]
+
+[dependencies]
+laravel = { package = "laravel-rust", version = ">=0.1.6, <0.3", default-features = false, features = ["database", "search"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["sync"] }
+
+[dev-dependencies]
+laravel = { package = "laravel-rust", version = ">=0.1.6, <0.3", default-features = false, features = ["database-sqlite", "search"] }
+tokio = { version = "1", features = ["rt", "macros"] }
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+missing_debug_implementations = "warn"
+
+[lints.clippy]
+redundant_clone = "warn"
+needless_pass_by_value = "warn"
+clone_on_ref_ptr = "warn"
+semicolon_if_nothing_returned = "warn"
+
+[profile.release]
+lto = "thin"
+strip = true
+
+# Linking several test binaries in parallel can get the linker OOM-killed in an 8 GB Docker VM.
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false

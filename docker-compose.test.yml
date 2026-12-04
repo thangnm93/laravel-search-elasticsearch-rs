@@ -1,0 +1,58 @@
+# Test stack for laravel-search-elasticsearch-rs: a real single-node Elasticsearch 7.17 and a Rust toolchain.
+#
+# Always pass the project name, so the stack never collides with another one:
+#   docker compose -p lse-test -f docker-compose.test.yml run --rm tests
+#   docker compose -p lse-test -f docker-compose.test.yml down -v   # tear down (keeps lr-cargo-registry)
+#
+# `lr-cargo-registry` is an external volume shared with the other Laravel for Rust crates; it is never removed here.
+services:
+  es:
+    image: docker.elastic.co/elasticsearch/elasticsearch:7.17.29
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: "false"
+      ES_JAVA_OPTS: -Xms512m -Xmx512m
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs 'http://localhost:9200/_cluster/health?wait_for_status=yellow&timeout=2s' || exit 1"]
+      interval: 3s
+      timeout: 5s
+      retries: 60
+
+  # Elasticsearch 8.x, only for the compatibility run:
+  #   docker compose -p lse-test -f docker-compose.test.yml --profile es8 up -d --wait es8
+  #   docker compose -p lse-test -f docker-compose.test.yml run --rm --no-deps -e ELASTICSEARCH_TEST_URL=http://es8:9200 tests
+  es8:
+    profiles: ["es8"]
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.17.4
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: "false"
+      ES_JAVA_OPTS: -Xms512m -Xmx512m
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs 'http://localhost:9200/_cluster/health?wait_for_status=yellow&timeout=2s' || exit 1"]
+      interval: 3s
+      timeout: 5s
+      retries: 60
+
+  tests:
+    image: rust:1.99
+    working_dir: /work
+    depends_on:
+      es:
+        condition: service_healthy
+    environment:
+      ELASTICSEARCH_TEST_URL: http://es:9200
+      CARGO_TARGET_DIR: /target
+      CARGO_TERM_COLOR: never
+    volumes:
+      - .:/work
+      - lr-cargo-registry:/usr/local/cargo/registry
+      - lse-target:/target
+    entrypoint: ["/bin/bash", "-euc"]
+    command: ["cargo test --all-targets --all-features"]
+
+volumes:
+  lr-cargo-registry:
+    external: true
+  # Build output lives in a project volume so the host tree stays clean; `down -v` removes it.
+  lse-target:

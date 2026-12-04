@@ -1,0 +1,24 @@
+{
+    "name": "lse/php-interop-fixture",
+    "description": "Runs babenkoivan/scout-elasticsearch-driver 4.3.0 against Elasticsearch, to test interop with the Rust crate",
+    "type": "project",
+    "require": {
+        "php": "^8.0",
+        "babenkoivan/scout-elasticsearch-driver": "4.3.0",
+        "laravel/framework": "^8.83",
+        "laravel/scout": "^8.6",
+        "orchestra/testbench-core": "^6.29"
+    },
+    "minimum-stability": "stable",
+    "config": {
+        "allow-plugins": {
+            "php-http/discovery": true
+        },
+        "audit": {
+            "block-insecure": false
+        },
+        "platform": {
+            "php": "8.0.30"
+        }
+    }
+}
